@@ -191,6 +191,7 @@
   footer { border-top: 1px solid var(--ink); padding: 40px 0 64px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   footer p { margin: 0; max-width: 40em; }
+  footer .credit { max-width: 1120px; margin: 28px auto 0; padding: 0 28px; color: var(--muted); font-size: 0.9rem; }
 
   @media (max-width: 960px) {
     .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; padding-bottom: 56px; }
@@ -247,7 +248,7 @@
   <section aria-labelledby="video-h">
     <div class="wrap">
       <h2 id="video-h">Watch one change go through</h2>
-      <p class="prose muted">Just over two minutes, captioned, no sound needed: from the plan to merged code, using real runs.</p>
+      <p class="prose muted">About two and a half minutes, narrated and captioned: from the plan to merged code, using real runs.</p>
       <div class="video" id="video">
         <video controls playsinline preload="metadata" poster="assets/ergon-walkthrough-poster.jpg">
           <source src="assets/ergon-walkthrough.mp4" type="video/mp4">
@@ -407,6 +408,7 @@
     <p><strong>Yiorgos Tzirtzilakis</strong>. Engineering leader who builds with agents. Ergon comes from the Greek ἔργον, work.</p>
     <p><a href="https://www.linkedin.com/in/george-tzirtzilakis">Yiorgos Tzirtzilakis on LinkedIn</a> &nbsp; <a href="mailto:tzirtzi@gmail.com">tzirtzi@gmail.com</a></p>
   </div>
+  <p class="credit">This page and the walkthrough video were made with the Claude desktop app.</p>
 </footer>
 
 <script>
