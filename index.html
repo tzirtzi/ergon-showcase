@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Unlisted page: keep it out of search engines. Remove if you want it indexed. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Ergon: agents write the code, Ergon decides what lands</title>
+<meta name="description" content="Ergon is a spec-driven engine that lets coding agents ship code under tests, guards and an independent judge. Built by Yiorgos Tzirtzilakis, mostly by agents.">
+<!--
+  Optional: to host the video on YouTube or Loom instead of assets/ergon-walkthrough.mp4,
+  paste its embed URL into VIDEO_URL near the bottom of this file.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2F3EF;
+    --panel: #FFFFFF;
+    --ink: #18202B;
+    --muted: #586271;
+    --rule: #CBD0CA;
+    --pass: #2F7A55;
+    --stop: #B3432F;
+    --link: #2F4BA0;
+    --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --measure: 66ch;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-variation-settings: "wdth" 100;
+  }
+  a { color: var(--link); text-underline-offset: 0.18em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+    padding-top: 88px;
+    padding-bottom: 72px;
+  }
+  .byline { margin: 0 0 28px; color: var(--muted); font-size: 1rem; }
+  .byline strong { color: var(--ink); font-weight: 600; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 6.2vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    font-variation-settings: "wdth" 72;
+  }
+  h1 .second { display: block; color: var(--pass); }
+  .lede { margin: 32px 0 0; max-width: 34em; font-size: 1.2rem; line-height: 1.55; }
+  .private { margin: 20px 0 0; max-width: 34em; color: var(--muted); font-size: 0.98rem; }
+
+  /* The run record: the one bold element on the page */
+  .record {
+    margin: 0;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-top: 6px solid var(--pass);
+    padding: 22px 24px 18px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    box-shadow: 0 1px 0 var(--rule);
+  }
+  .record figcaption {
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+  .record figcaption b { color: var(--ink); font-weight: 600; }
+  .record ol { list-style: none; margin: 0; padding: 0; }
+  .record li { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; }
+  .record li.task { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--rule); grid-template-columns: 1fr; font-weight: 600; }
+  .record li.task:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .record .k { color: var(--muted); }
+  .record .ok { color: var(--pass); font-weight: 600; }
+  .record li.total { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    .record li { opacity: 0; animation: print 0.28s ease-out forwards; }
+    .record li:nth-child(1) { animation-delay: 0.15s; }
+    .record li:nth-child(2) { animation-delay: 0.3s; }
+    .record li:nth-child(3) { animation-delay: 0.45s; }
+    .record li:nth-child(4) { animation-delay: 0.6s; }
+    .record li:nth-child(5) { animation-delay: 0.75s; }
+    .record li:nth-child(6) { animation-delay: 0.9s; }
+    .record li:nth-child(7) { animation-delay: 1.05s; }
+    .record li:nth-child(8) { animation-delay: 1.2s; }
+    .record li:nth-child(9) { animation-delay: 1.35s; }
+    .record li:nth-child(10) { animation-delay: 1.5s; }
+    .record li:nth-child(11) { animation-delay: 1.65s; }
+    .record li:nth-child(12) { animation-delay: 1.8s; }
+    .record li:nth-child(13) { animation-delay: 1.95s; }
+    @keyframes print { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ---------- Sections ---------- */
+  section { padding: 64px 0; border-top: 1px solid var(--rule); }
+  h2 {
+    margin: 0 0 20px;
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    font-weight: 750;
+    font-variation-settings: "wdth" 80;
+  }
+  h3 { margin: 0 0 8px; font-size: 1.15rem; line-height: 1.3; font-weight: 650; }
+  p { margin: 0 0 1em; }
+  .prose { max-width: var(--measure); }
+  .muted { color: var(--muted); }
+
+  /* Video */
+  .video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+    color: #DDE2DA;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .video iframe, .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper); }
+  .video .empty { max-width: 30em; padding: 24px; }
+  .video .empty strong { display: block; font-size: 1.3rem; color: #fff; margin-bottom: 6px; font-variation-settings: "wdth" 85; }
+
+  /* The loop: a real sequence, so it is numbered */
+  .loop { list-style: none; counter-reset: step; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ink); }
+  .loop li { counter-increment: step; padding: 18px 16px 20px; border-right: 1px solid var(--ink); background: var(--panel); }
+  .loop li:last-child { border-right: 0; }
+  .loop li::before { content: counter(step); display: block; font-weight: 800; font-size: 1.9rem; line-height: 1; margin-bottom: 12px; font-variation-settings: "wdth" 62; color: var(--pass); }
+  .loop h3 { font-size: 1.02rem; }
+  .loop p { font-size: 0.93rem; line-height: 1.5; margin: 0; color: var(--muted); }
+  .loop .who { display: block; margin-top: 10px; font-size: 0.85rem; color: var(--ink); }
+  .stopline { margin-top: 16px; max-width: var(--measure); color: var(--muted); }
+  .stopline b { color: var(--stop); }
+
+  /* Numbers as a plain ledger table */
+  .ledger { width: 100%; max-width: 820px; border-collapse: collapse; margin-top: 8px; }
+  .ledger th, .ledger td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  .ledger th { font-weight: 500; color: var(--muted); width: 58%; }
+  .ledger td { font-weight: 700; font-size: 1.25rem; font-variation-settings: "wdth" 85; }
+  .ledger td small { display: block; font-weight: 400; font-size: 0.88rem; color: var(--muted); font-variation-settings: "wdth" 100; }
+  .source { margin-top: 14px; font-size: 0.9rem; color: var(--muted); max-width: var(--measure); }
+
+  /* Stories */
+  .stories { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 12px; }
+  .story .when { color: var(--muted); font-size: 0.92rem; margin: 0 0 6px; }
+  .story.blocked { border-left: 4px solid var(--stop); padding-left: 20px; }
+  .story.stopped { border-left: 4px solid var(--pass); padding-left: 20px; }
+  .story blockquote { margin: 14px 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--rule); font-family: var(--mono); font-size: 0.8rem; line-height: 1.6; }
+
+  /* Lessons */
+  .lessons { display: grid; gap: 28px; max-width: var(--measure); margin-top: 8px; }
+
+  /* Built list */
+  .built { max-width: var(--measure); padding-left: 1.2em; margin: 0; }
+  .built li { margin-bottom: 10px; }
+  .fill { background: #FFF2B8; padding: 0 4px; border-radius: 2px; }
+
+  /* Screenshots */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 12px; }
+  .shots figure { margin: 0; }
+  .shots figure.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .shots figure.wide figcaption { margin-top: 0; font-size: 1.05rem; max-width: 30em; }
+  .shots .frame { background: var(--panel); border: 1px solid var(--rule); overflow: hidden; }
+  .shots .frame a { display: block; }
+  .shots img { width: 100%; height: auto; display: block; }
+  .shots .frame.missing { aspect-ratio: 16 / 10; display: grid; place-items: center; border-style: dashed; color: var(--muted); font-size: 0.9rem; padding: 16px; text-align: center; }
+  .shots .src { color: var(--muted); }
+  .shots figcaption { margin-top: 10px; font-size: 0.95rem; }
+
+  footer { border-top: 1px solid var(--ink); padding: 40px 0 64px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  footer p { margin: 0; max-width: 40em; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 56px; padding-bottom: 56px; }
+    .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .loop li { border-bottom: 1px solid var(--ink); }
+    .loop li:nth-child(2n) { border-right: 0; }
+    .loop li:nth-last-child(-n+2) { border-bottom: 0; }
+    .stories, .shots, .shots figure.wide { grid-template-columns: 1fr; }
+    .shots figure.wide figcaption { margin-top: 10px; font-size: 0.95rem; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .loop { grid-template-columns: 1fr; }
+    .loop li { border-right: 0; border-bottom: 1px solid var(--ink); }
+    .loop li:nth-last-child(2) { border-bottom: 1px solid var(--ink); }
+    .loop li:last-child { border-bottom: 0; }
+    .record { padding: 18px 16px 14px; }
+    .record li { grid-template-columns: 6.5em 1fr; gap: 8px; }
+    .ledger th { width: 52%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div>
+    <p class="byline"><strong>Ergon</strong>, built by Yiorgos Tzirtzilakis</p>
+    <h1>Agents write the code. <span class="second">Ergon decides what lands.</span></h1>
+    <p class="lede">Ergon is a spec-driven engine for coding agents. One agent writes the change in its own branch. Then guards, tests, mutation checks and a reviewer from a different AI vendor decide whether it merges. Agents wrote every line of Ergon's code, and its recent changes go through Ergon itself.</p>
+    <p class="private">The code is private. I walk through it live on request.</p>
+  </div>
+
+  <figure class="record" aria-label="A real Ergon run record from 9 December 2026">
+    <figcaption><b>A real run, 9 Dec 2026.</b> Two tasks that change Ergon's own run coordinator, built one after the other.</figcaption>
+    <ol>
+      <li class="task">Task A: worker agent in its own branch</li>
+      <li><span class="k">guards</span><span class="ok">5 of 5 passed</span></li>
+      <li><span class="k">type check</span><span>no issues in 176 files</span></li>
+      <li><span class="k">checks</span><span class="ok">30 of 30 passed</span></li>
+      <li><span class="k">full suite</span><span>2,637 tests passed</span></li>
+      <li><span class="k">judge</span><span class="ok">approved, 5 of 5 criteria</span></li>
+      <li><span class="k">result</span><span>committed after 20 min</span></li>
+      <li class="task">Task B: built on top of task A</li>
+      <li><span class="k">guards</span><span class="ok">5 of 5 passed</span></li>
+      <li><span class="k">checks</span><span class="ok">29 of 29 passed</span></li>
+      <li><span class="k">judge</span><span class="ok">approved, 5 of 5 criteria</span></li>
+      <li><span class="k">result</span><span>committed after 25 min</span></li>
+      <li class="total"><span class="k">run cost</span><span>USD 5.80, 23 million tokens</span></li>
+    </ol>
+  </figure>
+</header>
+
+<main>
+  <section aria-labelledby="video-h">
+    <div class="wrap">
+      <h2 id="video-h">Watch one change go through</h2>
+      <p class="prose muted">Just over two minutes, captioned, no sound needed: from the plan to merged code, using real runs.</p>
+      <div class="video" id="video">
+        <video controls playsinline preload="metadata" poster="assets/ergon-walkthrough-poster.jpg">
+          <source src="assets/ergon-walkthrough.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="loop-h">
+    <div class="wrap">
+      <h2 id="loop-h">How a change gets in</h2>
+      <p class="prose">Every change starts as a spec: what to build, which files it may touch, the rules it must keep, and how each rule will be tested. Ergon then runs it through six steps.</p>
+      <ol class="loop">
+        <li>
+          <h3>Spec</h3>
+          <p>Scope, allowed files, rules, acceptance criteria and a budget.</p>
+          <span class="who">Designed by me, expanded by agents</span>
+        </li>
+        <li>
+          <h3>Spec review</h3>
+          <p>A second model reads the spec, read-only, and hunts for checks that could not fail or would fail correct work.</p>
+          <span class="who">Claude</span>
+        </li>
+        <li>
+          <h3>Build</h3>
+          <p>A worker agent writes the change in its own git branch and working copy.</p>
+          <span class="who">Codex</span>
+        </li>
+        <li>
+          <h3>Guards</h3>
+          <p>No files outside scope, no new dependencies, no weakened tests, a cap on files changed.</p>
+          <span class="who">Deterministic</span>
+        </li>
+        <li>
+          <h3>Verify</h3>
+          <p>Type check, lint, tests, mutation tests, and every earlier change's probe again.</p>
+          <span class="who">30 to 71 checks</span>
+        </li>
+        <li>
+          <h3>Judge</h3>
+          <p>A different vendor's model rules on each criterion, with the evidence for each.</p>
+          <span class="who">Claude</span>
+        </li>
+      </ol>
+      <p class="stopline">If any step fails, the worker gets the feedback and another round, up to a set number of rounds and a set budget. When either runs out, <b>the run stops and nothing merges.</b> Every attempt, check output and verdict is stored, so any run can be read back later.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="numbers-h">
+    <div class="wrap">
+      <h2 id="numbers-h">Four weeks of runs</h2>
+      <table class="ledger">
+        <tbody>
+          <tr><th scope="row">Workflow runs, 12 Nov to 9 Dec 2026</th><td>200</td></tr>
+          <tr><th scope="row">Spec reviews that sent the spec back before any code was written</th><td>69 of 99<small>about 7 in 10</small></td></tr>
+          <tr><th scope="row">Build runs that landed their changes</th><td>59 of 101<small>the rest stopped themselves before merging</small></td></tr>
+          <tr><th scope="row">Automated checks per build attempt</th><td>30 to 71<small>more as the project grows, since every earlier probe re-runs</small></td></tr>
+          <tr><th scope="row">Budget cap in a typical spec</th><td>USD 6 a task<small>USD 12 a run</small></td></tr>
+        </tbody>
+      </table>
+      <p class="source">Counted from Ergon's own run records. A stopped build is not a lost one: it usually comes back with a better spec and lands in a later run.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="stories-h">
+    <div class="wrap">
+      <h2 id="stories-h">Two runs from the same week</h2>
+      <div class="stories">
+        <article class="story blocked">
+          <p class="when">9 Dec, spec review</p>
+          <h3>The review that caught a broken check</h3>
+          <p>The spec for a change to Ergon's run coordinator included a self-test that read the file the worker was about to edit. A correct implementation would have changed that file, so the self-test, and the whole build, would have failed on correct work. The earlier check had passed only because it ran before the change.</p>
+          <blockquote>FINDINGS: 1 blocking, 5 non-blocking<br>a gate that fails a correct build, and whose capture could not show it</blockquote>
+          <p>The check was fixed before any code was written. That evening the build landed both tasks on the first attempt.</p>
+        </article>
+        <article class="story stopped">
+          <p class="when">9 Dec, build</p>
+          <h3>The build that stopped itself</h3>
+          <p>The worker's second attempt failed a mutation check: a deliberately broken version of the code still passed one of its tests, so that test proved nothing. The third attempt passed all 32 checks, but the task had used its budget before the judge could rule.</p>
+          <blockquote>attempt 2: 10 checks, mutants_1 failed<br>attempt 3: 32 checks passed<br>state: budget_exceeded, nothing merged</blockquote>
+          <p>Nothing merged. The build package was repaired, and the rerun that afternoon landed both tasks.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="lessons-h">
+    <div class="wrap">
+      <h2 id="lessons-h">What did not work, and what changed</h2>
+      <div class="lessons">
+        <div>
+          <h3>A judge reading code is not a test</h3>
+          <p>Early specs left too many rules for the judge to decide by reading the diff. Reviews kept finding rules that no check could fail. Now each named rule gets a mutation: a broken copy of the code that its own test has to catch.</p>
+        </div>
+        <div>
+          <h3>Most specs fail their first review</h3>
+          <p>About 7 in 10 come back with a blocking finding. I stopped treating that as friction. A defect found in the spec costs one review; the same defect found in code costs a build round and a confusing failure.</p>
+        </div>
+        <div>
+          <h3>Budget caps stop good work too</h3>
+          <p>Some runs hit the cap one step before approval. I kept the caps. A rerun with a sharper spec costs a few dollars; an agent left to loop costs much more and teaches nothing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="built-h">
+    <div class="wrap">
+      <h2 id="built-h">How it was built</h2>
+      <ul class="built">
+        <li>Ergon is three main repositories. The engine runs the agents. ErgonSpec turns business intent into reviewed specifications, designs, roadmaps and executable tasks for the engine. ErgonPlatform assembles the products and shared services.</li>
+        <li>Started on 9 September 2026. In three months: about 480,000 lines of Python including tests and verification probes, some 550 test files, thousands of Markdown specifications, designs and decision records, and about 5,500 commits.</li>
+        <li>I have not written a single line of Ergon's code by hand.</li>
+        <li>I write the business spec and the technical design. Agents expand them, cross-read them, search for best practice and turn them into a roadmap and executable tasks. I approve the tasks. Agents write the code and the tests. I review and merge.</li>
+        <li>Git shows me as the author because the agents commit under my name.</li>
+        <li>Two AI vendors on purpose: Codex writes, Claude reviews and judges, so no model grades its own homework.</li>
+        <li>Since the core loop worked, Ergon's own changes go through Ergon. The runs on this page are Ergon changing itself.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="shots-h">
+    <div class="wrap">
+      <h2 id="shots-h">Screens from real work</h2>
+      <div class="shots">
+        <figure>
+          <div class="frame" data-src="assets/shot-plan.png" data-alt="Whiteboard plan: six work streams, the critical path, and the decisions only I can take"></div>
+          <figcaption>The plan an agent keeps up to date from ErgonSpec: six streams, one critical path, and below it the decisions only I can take. <span class="src">Whiteboard, 7 Dec.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-src="assets/shot-codex-gate.png" data-alt="Codex thread: I ask the agent to work through the next gate and it returns the four decisions that need me"></div>
+          <figcaption>I ask an agent to work through the next gate. It reviews 228 findings and comes back with the four decisions that only I can make. <span class="src">Codex app, 9 Dec.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-src="assets/shot-codex-b3.png" data-alt="Codex thread: a change set staged for review with its checks and one action left for me"></div>
+          <figcaption>An agent stages a change set for my review: what changed, the checks it ran, and the one action left for me. <span class="src">Codex app.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-src="assets/shot-spec-review.png" data-alt="Ergon spec review of EE-09p with one blocking finding"></div>
+          <figcaption>The spec review from the story above, stopping the spec before any code was written. <span class="src">Ergon run record.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-src="assets/shot-judge.png" data-alt="Ergon build record: guards, 30 checks including the full test suite, and the judge's ruling per criterion"></div>
+          <figcaption>The build that followed: 5 guards, 30 checks including the full 2,637-test suite, and the judge's ruling on each criterion. <span class="src">Ergon run record.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="frame" data-src="assets/shot-git.png" data-alt="Git history: cross-read fixes and agent task branches merged after approval"></div>
+          <figcaption>The same two days in git: spec fixes after each review, then the agents' task branches merged after approval. <span class="src">ErgonPlatform.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Yiorgos Tzirtzilakis</strong>. Engineering leader who builds with agents. Ergon comes from the Greek ἔργον, work.</p>
+    <p><a href="https://www.linkedin.com/in/george-tzirtzilakis">Yiorgos Tzirtzilakis on LinkedIn</a> &nbsp; <a href="mailto:tzirtzi@gmail.com">tzirtzi@gmail.com</a></p>
+  </div>
+</footer>
+
+<script>
+  // Optional: an embed URL (YouTube/Loom) to use instead of the local video file.
+  const VIDEO_URL = "";
+
+  if (VIDEO_URL) {
+    const box = document.getElementById("video");
+    const frame = document.createElement("iframe");
+    frame.src = VIDEO_URL;
+    frame.title = "Ergon walkthrough video";
+    frame.allow = "fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.loading = "lazy";
+    box.replaceChildren(frame);
+  }
+
+  // Screenshot slots: show the image if it exists, otherwise a placeholder.
+  document.querySelectorAll(".shots .frame").forEach((frame) => {
+    const img = new Image();
+    img.alt = frame.dataset.alt;
+    img.onload = () => {
+      const link = document.createElement("a");
+      link.href = frame.dataset.src;
+      link.append(img);
+      frame.replaceChildren(link);
+    };
+    img.onerror = () => {
+      frame.classList.add("missing");
+      frame.textContent = "Screenshot goes here: " + frame.dataset.src;
+    };
+    img.src = frame.dataset.src;
+  });
+</script>
+</body>
+</html>
