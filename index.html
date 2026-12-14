@@ -152,6 +152,7 @@
   .loop .who { display: block; margin-top: 10px; font-size: 0.85rem; color: var(--ink); }
   .stopline { margin-top: 16px; max-width: var(--measure); color: var(--muted); }
   .stopline b { color: var(--stop); }
+  .split { margin-top: 20px; max-width: var(--measure); }
 
   /* Numbers as a plain ledger table */
   .ledger { width: 100%; max-width: 820px; border-collapse: collapse; margin-top: 8px; }
@@ -293,7 +294,8 @@
           <span class="who">Claude</span>
         </li>
       </ol>
-      <p class="stopline">If any step fails, the worker gets the feedback and another round, up to a set number of rounds and a set budget. When either runs out, <b>the run stops and nothing merges.</b> Every attempt, check output and verdict is stored, so any run can be read back later.</p>
+      <p class="stopline">If any step fails, the worker gets the feedback and another round, up to a set number of rounds and a set budget. When either runs out, <b>the run stops and nothing merges.</b> When the judge approves, Ergon commits the change on its branch, and I review and merge it. Every attempt, check output and verdict is stored, so any run can be read back later.</p>
+      <p class="split"><strong>People own the intent and the evidence. Agents own the code.</strong> Agents propose. Deterministic rules decide what rules can decide. An independent model judges what needs judgement. A person approves what goes ahead and what merges, and every step leaves a record. Nothing in that split is specific to code: it is how I would put an agent into any process where its output has to be trusted before it takes effect.</p>
     </div>
   </section>
 
@@ -360,13 +362,12 @@
       <h2 id="built-h">How it was built</h2>
       <ul class="built">
         <li>Ergon is three main repositories. The engine runs the agents. ErgonSpec turns business intent into reviewed specifications, designs, roadmaps and executable tasks for the engine. ErgonPlatform assembles the products and shared services.</li>
-        <li>Started on 9 September 2026. In three months: about 480,000 lines of Python including tests and verification probes, some 550 test files, thousands of Markdown specifications, designs and decision records, and about 5,500 commits.</li>
-        <li>I have not written a single line of Ergon's code by hand.</li>
         <li>I write the business spec and the technical design. Agents expand them, cross-read them, search for best practice and turn them into a roadmap and executable tasks. I approve the tasks. Agents write the code and the tests. I review and merge.</li>
-        <li>Git shows me as the author because the agents commit under my name.</li>
+        <li>I have not written a single line of Ergon's code by hand. Git shows me as the author because the agents commit under my name.</li>
         <li>Two AI vendors on purpose: Codex writes, Claude reviews and judges, so no model grades its own homework.</li>
         <li>Since the core loop worked, Ergon's own changes go through Ergon. The runs on this page are Ergon changing itself.</li>
       </ul>
+      <p class="split"><strong>Codebase statistics.</strong> Started on 9 September 2026. In three months: about 5,500 commits, some 550 test files, thousands of Markdown specifications, designs and decision records, and about 480,000 lines of Python including tests and verification probes.</p>
     </div>
   </section>
 
